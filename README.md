@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Coffee Links Web
 
-## Getting Started
+Browse the coffee menu, customize a drink and review the bill in a Next.js web app. The project also includes membership screens and a staff dashboard with sample orders.
 
-First, run the development server:
+## Try the menu locally
 
-```bash
+Use Node.js 20.9 or newer and npm. From the repository root, run
+
+```sh
+npm ci
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9 \
+NEXT_PUBLIC_SUPABASE_ANON_KEY=local-test-placeholder \
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Open the [menu](http://localhost:3000/menu) and select **Latte**.
+2. Choose **M** and **50%** sugar, then select **Add to Order**.
+3. Open the [cart](http://localhost:3000/cart). The bill shows one latte at $4.50. Reload the page to see the saved choices.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The cart uses browser storage. With `NEXT_PUBLIC_API_URL` unset, checkout uses the [local order route](src/app/api/orders/create/route.ts). It returns a simulated order ID. No payment is processed.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configuration
 
-## Learn More
+The example uses placeholder Supabase settings for browsing the interface. Sign-in and sign-up require a configured project. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` to use that project. Next.js exposes these values to the browser, so keep service keys out of them.
 
-To learn more about Next.js, take a look at the following resources:
+The menu loads images from external hosts. The build downloads fonts through Next.js. [Membership](http://localhost:3000/membership) and the [staff dashboard](http://localhost:3000/staff/dashboard) are separate routes. Their availability depends on the current session.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Development
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run lint` checks the source.
+- `npm run dev` starts the development server.
+- `npm run build` checks types and creates the production build. The current [sales chart formatter](src/components/admin/SalesReport.tsx#L51) expects a number, while Recharts can pass an undefined value. To build locally, change the formatter to accept both cases.
 
-## Deploy on Vercel
+```tsx
+formatter={(value: number | undefined) => value === undefined ? "—" : formatVND(value)}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+After the build succeeds, run `npm run start`. Provide any public environment variables before building.
